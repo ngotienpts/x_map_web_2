@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>xmap</title>
+    <link rel="stylesheet" href="style.css?v1759284703">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Explus CMS">
+    <link rel="apple-touch-icon" href="/lib/icons/icon-192.png">
+
+    <link href="./lib/maplibre-gl.css" rel="stylesheet" />
+    <script src="./lib/maplibre-gl.js"></script>
+
+</head>
+<body>
+    <div id="map"></div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button id="locate-button" title="Định vị">
+            <svg width="668" height="668" viewBox="0 0 668 668" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M0.666992 334C0.666992 346.843 11.079 357.257 23.9227 357.257H87.014C98.0263 475.697 192.305 569.973 310.744 580.987V644.077C310.744 656.92 321.157 667.333 334 667.333C346.844 667.333 357.257 656.92 357.257 644.077V580.987C475.697 569.973 569.974 475.697 580.987 357.257H644.077C656.92 357.257 667.334 346.843 667.334 334C667.334 321.157 656.92 310.743 644.077 310.743H580.987C569.974 192.305 475.697 98.026 357.257 87.0136V23.9223C357.257 11.0786 346.844 0.666626 334 0.666626C321.157 0.666626 310.744 11.0786 310.744 23.9223V87.0136C192.305 98.026 98.0263 192.305 87.014 310.743H23.9227C11.079 310.743 0.666992 321.157 0.666992 334ZM217.721 334C217.721 269.78 269.78 217.721 334 217.721C398.22 217.721 450.28 269.78 450.28 334C450.28 398.22 398.22 450.28 334 450.28C269.78 450.28 217.721 398.22 217.721 334Z" fill="white"/>
+            <path d="M264.232 334C264.232 295.47 295.47 264.233 334 264.233C372.53 264.233 403.766 295.47 403.766 334C403.766 372.53 372.53 403.767 334 403.767C295.47 403.767 264.232 372.53 264.232 334Z" fill="white"/>
+            </svg>
+        </button>
+
+        <button id="rotate-button" title="Xoay về Bắc">
+            <svg width="388" height="358" viewBox="0 0 388 358" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0.652399 349.803L189.61 3.3799C191.507 -0.0934311 196.493 -0.0934311 198.39 3.3799L387.347 349.803C389.59 353.917 385.453 358.58 381.1 356.84L229.9 296.36C228.303 295.72 227.147 294.307 226.84 292.613L198.92 139.057C197.923 133.583 190.077 133.583 189.08 139.057L161.16 292.613C160.853 294.307 159.697 295.72 158.1 296.36L6.89906 356.84C2.54806 358.58 -1.59127 353.917 0.652399 349.803Z" fill="white"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div id="noti-box"></div>
+
+    <!-- Search Box và Place Info dùng chung container -->
+    <div id="search-container" class="search-container">
+        <!-- Search Box -->
+        <div id="search" class="search-panel">
+            <div class="search-wrapper">
+                <form id="search-form" class="search-form">
+                    <input type="text" id="search-input" class="search-input" placeholder="Tìm kiếm địa điểm..." autocomplete="off">
+                    <button type="button" id="search-button" class="search-button">
+                        <!-- SVG icons -->
+                    </button>
+                </form>
+                <button id="btn-close-search" class="btn-close-search">Đóng</button>
+            </div>
+            <div id="search-results" class="search-results" style="display: none;"></div>
+            <div class="search-sample-result">
+                <div class="sample-item">
+                    <span class="sample-icon">⚡</span>
+                    <span class="sample-text">Trạm sạc</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Place Info Box -->
+        <div id="place-info" class="place-info-panel" style="display: none;">
+            <div class="place-header">
+                <button id="back-to-search" class="back-btn">←</button>
+            </div>
+            <div class="place-title-section">
+                <h2 id="place-name"></h2>
+                <div id="place-category" class="place-category"></div>
+            </div>
+            <!-- Action buttons -->
+            <div class="place-actions">
+                <button class="action-btn" id="btn-directions">
+                    <div class="icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M22.43 10.35l-9.01-8.59c-.63-.6-1.71-.6-2.34 0l-9 8.58c-.37.35-.58.84-.58 1.36V21c0 1.1.9 2 2 2h5.59c.55 0 1-.45 1-1v-7h4v7c0 .55.45 1 1 1h5.59c1.1 0 2-.9 2-2v-9.3c0-.51-.21-1-.57-1.35z"/>
+                        </svg>
+                    </div>
+                    <span>Đường đi</span>
+                </button>
+                <button class="action-btn" id="btn-save">
+                    <div class="icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                    </div>
+                    <span>Lưu</span>
+                </button>
+                <button class="action-btn" id="btn-share">
+                    <div class="icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
+                        </svg>
+                    </div>
+                    <span>Chia sẻ</span>
+                </button>
+            </div>
+            
+            <!-- Details -->
+            <div class="place-details">
+                <div class="place-address-row">
+                    <span class="icon">
+                        <svg width="20px" height="20px" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <rect width="48" height="48" fill="white" fill-opacity="0.01"></rect> <path d="M24 44C24 44 39 32 39 19C39 10.7157 32.2843 4 24 4C15.7157 4 9 10.7157 9 19C9 32 24 44 24 44Z" fill="" stroke="#000000" stroke-width="4" stroke-linejoin="round"></path> <path d="M24 25C27.3137 25 30 22.3137 30 19C30 15.6863 27.3137 13 24 13C20.6863 13 18 15.6863 18 19C18 22.3137 20.6863 25 24 25Z" fill="#000000" stroke="white" stroke-width="4" stroke-linejoin="round"></path> </g></svg>
+                    </span>
+                    <div id="place-address"></div>
+                </div>
+            </div>
+        </div>
+        <button id="toggle-place-info" class="toggle-place-info" style="display: none;">
+            <svg width="12" height="18" viewBox="0 0 12 18" fill="none">
+                <path d="M10 2L2 9L10 16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Action Button (nút search góc phải) -->
+    <div id="action-button">
+        <button id="btn-open-search">
+            <svg width="668" height="668" viewBox="0 0 668 668" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M500.667 500.667L634 634M567.333 300.667C567.333 447.943 447.943 567.333 300.667 567.333C153.391 567.333 34 447.943 34 300.667C34 153.391 153.391 34 300.667 34C447.943 34 567.333 153.391 567.333 300.667Z" stroke="white" stroke-width="66.6667" stroke-linecap="round"/>
+            </svg>
+        </button>
+    </div>
+    <div id="basemap-switcher" class="map-style-bar">
+        <div class="map-style-item active" data-style="https://xmap.vn/lib/dark-vietnam.json">
+            <img src="https://xmap.vn/templates/themes/images/dark.png" alt="Mặc định">
+            <span>Mặc định</span>
+        </div>
+        <div class="map-style-item" data-style="https://xmap.vn/lib/light-style.json">
+            <img src="https://xmap.vn/templates/themes/images/light.png" alt="Sáng">
+            <span>Sáng</span>
+        </div>
+        <div class="map-style-item" data-style="https://xmap.vn/lib/satellite-style.json">
+            <img src="https://xmap.vn/templates/themes/images/satellite.png" alt="Vệ tinh">
+            <span>Vệ tinh</span>
+        </div>
+    </div>
+
+
+    <!-- Popup show share -->
+     <div id="share-popup" class="share-popup" style="display:none;">
+    <div class="popup-content">
+        <button id="close-share" class="close-btn">&times;</button>
+        <div class="tabs">
+        <button class="tab-btn active" data-tab="link-tab">Liên kết</button>
+        <button class="tab-btn" data-tab="iframe-tab">Iframe</button>
+        </div>
+
+        <div class="tab-content" id="link-tab">
+        <p>Sao chép liên kết chia sẻ:</p>
+        <input type="text" id="share-link" readonly>
+        <button id="copy-link">Copy</button>
+        </div>
+
+        <div class="tab-content" id="iframe-tab" style="display:none;">
+        <p>Nhúng bản đồ với iframe:</p>
+        <textarea id="share-iframe" rows="4" readonly></textarea>
+        <button id="copy-iframe">Copy</button>
+
+        <div class="iframe-preview">
+            <iframe id="embed-preview" width="100%" height="300" style="border:0;" loading="lazy"></iframe>
+        </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- <script src="main_2.js"></script> -->
+    <!-- <script src="./main.js"></script> -->
+    <script type="module" src="./main.js"></script>
+
+</body>
+</html>
