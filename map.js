@@ -14,7 +14,9 @@ export class Map {
     
     }
 
-    setZoom(z){}
+    setZoom(z){
+        console.log(z)
+    }
 
     hanldeRemoveAllMarker(searchMarkers){
         searchMarkers.forEach(marker => marker.remove());
@@ -42,7 +44,7 @@ export class Map {
     route(data){
         const coordinates = data.geometry.coordinates;
 
-        map.getSource('route').setData({
+        this.map.getSource('route').setData({
             type: 'Feature',
             geometry: {
                 type: 'LineString',

@@ -2,8 +2,10 @@ import { fetchNodeData } from './fetchNodeData.js';
 import { UIManager } from './uiManager.js';
 import { Map } from './map.js';
 
-const ui = new UIManager("main.js");
+
 let mapContructor;
+
+UIManager.showProfile();
 
 // Cấu hình chung
 const CONFIG = {
@@ -63,7 +65,8 @@ async function searchPlaces(query) {
     abortController = new AbortController();
     const signal = abortController.signal;
 
-    showSearchLoading();
+    // showSearchLoading();
+    UIManager.loadding('Đang tìm kiếm...')
 
     try {
         const lat = userLocation ? userLocation.latitude : CONFIG.map.initialLat;
@@ -85,7 +88,8 @@ async function searchPlaces(query) {
             return;
         }
         console.error("Search error:", error);
-        showSearchError();
+        // showSearchError();
+        UIManager.error('Có lỗi xảy ra khi tìm kiếm')
     }
 }
 
@@ -118,13 +122,15 @@ function displaySearchResults(results) {
         const resultItem = document.createElement("div");
         resultItem.className = "search-result-item";
 
-        resultItem.innerHTML = `
-            <div class="result-name">${place.name || place.title || place.address || "Địa điểm không tên"}</div>
-            <div class="result-info">
-                <span class="result-address">${place.address || ""}</span>
-                ${place.distance ? `<span class="distance">${formatDistance(place.distance)}</span>` : ""}
-            </div>
-        `;
+        // resultItem.innerHTML = `
+        //     <div class="result-name">${place.name || place.title || place.address || "Địa điểm không tên"}</div>
+        //     <div class="result-info">
+        //         <span class="result-address">${place.address || ""}</span>
+        //         ${place.distance ? `<span class="distance">${formatDistance(place.distance)}</span>` : ""}
+        //     </div>
+        // `;
+
+        UIManager.showSearchList(resultItem,place)
 
         resultItem.addEventListener("click", () => {
             selectPlace(place);
@@ -300,7 +306,8 @@ function initializePlaceInfo() {
     // Nút lưu
     document.getElementById('btn-save').addEventListener('click', () => {
         if (window.currentPlace) {
-            showNotification('Đã lưu địa điểm', 'success');
+            // showNotification('Đã lưu địa điểm', 'success');
+            UIManager.alert('Đã lưu địa điểm', 'success')
         }
     });
     
@@ -572,15 +579,18 @@ function initializeControls() {
                     // Cập nhật userLocation
                     userLocation = position.coords;
                     
-                    showNotification('Đã xác định vị trí của bạn', 'success');
+                    // showNotification('Đã xác định vị trí của bạn', 'success');
+                    UIManager.alert('Đã xác định vị trí của bạn', 'success');
                 },
                 (error) => {
                     console.error('Location error:', error);
-                    showNotification('Không thể xác định vị trí. Vui lòng bật GPS.', 'error');
+                    // showNotification('Không thể xác định vị trí. Vui lòng bật GPS.', 'error');
+                    UIManager.alert('Không thể xác định vị trí. Vui lòng bật GPS.', 'error');
                 }
             );
         } else {
-            showNotification('Trình duyệt không hỗ trợ định vị', 'error');
+            // showNotification('Trình duyệt không hỗ trợ định vị', 'error');
+            UIManager.alert('Trình duyệt không hỗ trợ định vị', 'error');
         }
     });
     
@@ -688,7 +698,8 @@ async function initializeApp() {
         const input = document.getElementById("share-link");
         input.select(); input.setSelectionRange(0, 99999);
         document.execCommand("copy");
-        showNotification("Đã copy link", "success");
+        // showNotification("Đã copy link", "success");
+        UIManager.alert("Đã copy link", "success");
     });
 
     // Copy iframe
@@ -696,7 +707,8 @@ async function initializeApp() {
         const textarea = document.getElementById("share-iframe");
         textarea.select(); textarea.setSelectionRange(0, 99999);
         document.execCommand("copy");
-        showNotification("Đã copy iframe", "success");
+        // showNotification("Đã copy iframe", "success");
+        UIManager.alert("Đã copy iframe", "success");
     });
 
     // Tab switching
