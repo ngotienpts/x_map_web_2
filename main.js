@@ -1,7 +1,9 @@
 import { fetchNodeData } from './fetchNodeData.js';
 import { UIManager } from './uiManager.js';
 import { Map } from './map.js';
+import { Route } from './route.js';
 
+const routeInstance = new Route();
 
 let mapContructor;
 
@@ -12,7 +14,15 @@ const CONFIG = {
     map: {
         initialLat: 20.978009,
         initialLon: 105.8121463,
-        zoom: 16
+        zoom: 16,
+        routeColor: '#ed6498',
+        routeWidth: 5,
+        markerColor: '#FF0000',
+        endPointMarkerColor: '#FF0000',
+        startPointCircleColor: '#33D14D', 
+        userLocationColor: '#4285F4', 
+        dashedLineColor: '#888888',
+        dashedLineWidth: 3
     },
     marker: {
         color: '#FF0000'
@@ -30,6 +40,32 @@ let currentLocationMarker = null;
 let searchMarkers = [];
 let userLocation = null;
 
+
+const FIXED_LAT_A = 21.0012532;
+const FIXED_LON_A = 105.8166275;
+const FIXED_LAT_B = 20.9647433;
+const FIXED_LON_B = 105.8272272;
+
+
+// Hàm thêm marker vị trí người dùng - (TỪ main-6.js)
+function addUserLocationMarker(map, userLocation) {
+    const el = document.createElement('div');
+    el.style.width = '20px';
+    el.style.height = '20px';
+    el.style.borderRadius = '50%';
+    el.style.backgroundColor = CONFIG.map.userLocationColor;
+    el.style.border = '3px solid white';
+    el.style.boxShadow = '0 0 10px rgba(0,0,0,0.3)';
+    
+    // Kiểm tra xem map đã được load chưa trước khi thêm Marker
+    if (map) {
+         new maplibregl.Marker({ element: el })
+            .setLngLat(userLocation)
+            .addTo(map);
+    } else {
+        console.warn("Bản đồ chưa sẵn sàng để thêm marker vị trí người dùng.");
+    }
+}
 
 // Hàm debounce để tối ưu search
 function debounce(func, wait) {
@@ -608,6 +644,11 @@ function initializeControls() {
 
 // Hàm khởi tạo và xử lý bản đồ
 async function initializeApp() {
+    // let startPoint = FIXED_START_POINT;
+    // let endPoint = FIXED_END_POINT;
+    // let routeCoords = null;
+    let userLocation = null;
+
     const params = new URLSearchParams(window.location.search);
     const nodesParam = params.get('nodes');
     const markerParam = params.get('marker');
@@ -675,6 +716,11 @@ async function initializeApp() {
             routeCoordinates.forEach(coord => bounds.extend(coord));
             map.fitBounds(bounds, { padding: 50 });
         }
+
+        if (userLocation) {
+                addUserLocationMarker(map, userLocation);
+            }
+        
         mapContructor.changeStyle(map);
         // Thêm marker nếu có tham số marker
         if (markerParam) {
@@ -687,11 +733,38 @@ async function initializeApp() {
                  mapContructor.addMarker(lon, lat, { color: CONFIG.marker.color });
             }
         }
+
+        document.getElementById('btn-fixed-route').addEventListener('click', async () => {
+            if (map && mapContructor) {
+                // Gom tất cả các phụ thuộc vào một đối tượng
+                const routeDependencies = {
+                    UIManager: UIManager,
+                    routeInstance: routeInstance,
+                    CONFIG: CONFIG,
+                    map: map,
+                    
+                };
+
+                // GỌI PHƯƠNG THỨC ROUTE VÀ TRUYỀN ĐẦY ĐỦ THAM SỐ
+                await mapContructor.route(
+                    FIXED_LON_A, 
+                    FIXED_LAT_A, 
+                    FIXED_LON_B, 
+                    FIXED_LAT_B,
+                    routeDependencies // Truyền các phụ thuộc
+                );
+            } else {
+                UIManager.alert('Bản đồ chưa sẵn sàng!', 'error');
+            }
+        });
     });
     // Đóng popup
     document.getElementById("close-share").addEventListener("click", () => {
         document.getElementById("share-popup").style.display = "none";
     });
+
+
+
 
     // Copy link
     document.getElementById("copy-link").addEventListener("click", () => {
@@ -720,6 +793,11 @@ async function initializeApp() {
             document.getElementById(btn.dataset.tab).style.display = "block";
         });
     });
+
+
+   
+
+
     
     // Khởi tạo các chức năng
     initializeSearch();

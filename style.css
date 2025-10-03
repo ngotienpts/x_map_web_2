@@ -429,6 +429,15 @@ body.navigating .show-navigating {display: flex !important;}
     padding: 20px;
     color: #999;
     font-size: 14px;
+    background-color: red;
+    color: #fff;
+}
+.warn-results {
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+    background-color: rgb(255, 196, 0);
+    color: #fff;
 }
 
 
@@ -460,7 +469,21 @@ body.navigating .show-navigating {display: flex !important;}
     100% { transform: rotate(360deg); }
 }
 
-#noti-box {position: fixed; top: 5%; left: 50%; z-index: 9999; min-width: 220px; text-align: center; color: #FFF; background: linear-gradient(135deg, #4A90E2, #357ABD); border-radius: 8px; padding: 10px 20px; height: 40px; line-height: 19px; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; transform: translate(-50%, 0); transition: top 0.8s ease; max-width: 100%;}
+.notification {position: fixed; top: 5%; left: 50%; z-index: 9999; min-width: 220px; text-align: center;  border-radius: 8px; padding: 10px 20px; height: 40px; line-height: 19px; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; transform: translate(-50%, 0); transition: top 0.8s ease; max-width: 100%;}
+
+.notification.success {
+    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    color: #FFF; 
+}
+.notification.warn,
+.notification.warning {
+    background: linear-gradient(135deg, #FF9800, #eb8301);
+    color: #FFF; 
+}
+.notification.error {
+    background: linear-gradient(135deg, #e24a4a, #c50303);
+    color: #FFF; 
+}
 #noti-box:empty {top: -300px}
 
 /* ===== END OF CSS ===== */

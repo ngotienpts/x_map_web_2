@@ -1,3 +1,5 @@
+import { UIManager } from './uiManager.js';
+
 export async function fetchNodeData(nodeIds) {
     const fetchPromises = nodeIds.map(async (nodeId) => {
         try {
